@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Receitas da Nona</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5E9DC;
+    --primary: #6B1E2B;
+    --primary-light: #8B2E3E;
+    --accent: #C47C5A;
+    --card-bg: #FFFAF6;
+    --text: #2D1A10;
+    --muted: #9E7A6A;
+    --white: #FFFFFF;
+    --shadow: 0 4px 20px rgba(107,30,43,0.12);
+    --tab-h: 64px;
+    --header-h: 56px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: #E8D5C4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  /* ── PHONE SHELL ── */
+  .phone {
+    width: 375px;
+    height: 780px;
+    background: var(--bg);
+    border-radius: 44px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.4);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    height: 28px;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.9);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* ── LOGIN / CADASTRO ── */
+  .auth-content {
+    flex: 1;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 28px;
+    gap: 0;
+    overflow-y: auto;
+  }
+
+  .auth-logo {
+    width: 80px;
+    height: 80px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .auth-logo svg { width: 40px; height: 40px; fill: var(--white); }
+
+  .auth-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .auth-content .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+
+  .ion-input {
+    width: 100%;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    color: var(--text);
+    border: 1.5px solid rgba(107,30,43,0.15);
+    outline: none;
+    font-family: 'Lato', sans-serif;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .ion-input:focus { border-color: var(--primary); }
+  .ion-input::placeholder { color: var(--muted); }
+
+  .ion-button {
+    width: 100%;
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Lato', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 4px 14px rgba(107,30,43,0.3);
+  }
+  .ion-button:hover { background: var(--primary-light); }
+  .ion-button:active { transform: scale(0.98); }
+
+  .auth-link {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .auth-link:hover { color: var(--accent); }
+
+  /* ── TABS SCREEN ── */
+  .tab-header {
+    height: var(--header-h);
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+  .tab-header h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--white);
+    font-size: 20px;
+    font-style: italic;
+  }
+  .tab-header .header-right {
+    margin-left: auto;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .tab-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: none;
+  }
+  .tab-body.active { display: block; }
+  .tab-body::-webkit-scrollbar { display: none; }
+
+  /* ── BOTTOM TABS ── */
+  .tab-bar {
+    height: var(--tab-h);
+    background: var(--white);
+    display: flex;
+    border-top: 1px solid rgba(107,30,43,0.12);
+    flex-shrink: 0;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+  }
+
+  .tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Lato', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    transition: color 0.2s;
+    padding-bottom: 4px;
+    position: relative;
+  }
+  .tab-btn.active { color: var(--primary); }
+  .tab-btn.active::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 20%; right: 20%;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 0 0 3px 3px;
+  }
+  .tab-btn svg { width: 22px; height: 22px; }
+
+  /* ── CARDS ── */
+  .recipe-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .recipe-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .recipe-card-placeholder {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+  }
+
+  .card-body { padding: 14px 16px; }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .like-btn {
+    background: none;
+    border: 1.5px solid rgba(107,30,43,0.2);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--primary);
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    transition: background 0.2s, color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .like-btn.liked { background: var(--primary); color: white; border-color: var(--primary); }
+  .like-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .card-badge {
+    background: rgba(107,30,43,0.08);
+    color: var(--primary);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+
+  /* ── TAB 3 PROFILE ── */
+  .profile-section {
+    padding: 24px 20px 16px;
+    background: var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: white;
+    margin: -12px -12px 16px;
+  }
+  .avatar {
+    width: 72px; height: 72px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin-bottom: 12px;
+    border: 3px solid rgba(255,255,255,0.4);
+  }
+  .profile-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  .profile-sub { font-size: 13px; opacity: 0.75; }
+
+  .stat-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .stat-item {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 14px 16px;
+    flex: 1;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--primary);
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .logout-btn {
+    width: 100%;
+    background: none;
+    border: 1.5px solid rgba(107,30,43,0.3);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    color: var(--primary);
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background 0.2s;
+  }
+  .logout-btn:hover { background: rgba(107,30,43,0.06); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 60px 20px; gap: 12px;
+    color: var(--muted); text-align: center;
+  }
+  .empty .em-icon { font-size: 52px; }
+  .empty p { font-size: 15px; line-height: 1.5; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: absolute;
+    bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── DECORATIVE BG ── */
+  .auth-content::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(107,30,43,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- ════════════ LOGIN SCREEN ════════════ -->
+  <div class="screen active" id="screen-login">
+    <div class="auth-content">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <h1>Receitas da Nona</h1>
+      <p class="subtitle">Sabores que aquecem a alma</p>
+      <input class="ion-input" type="email" id="login-email" placeholder="Email" value="maria@email.com">
+      <input class="ion-input" type="password" id="login-senha" placeholder="Senha" value="••••••">
+      <button class="ion-button" onclick="doLogin()">Entrar</button>
+      <span class="auth-link" onclick="goTo('screen-cadastro')">Criar conta</span>
+    </div>
+  </div>
+
+  <!-- ════════════ CADASTRO SCREEN ════════════ -->
+  <div class="screen" id="screen-cadastro">
+    <div class="auth-content">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+      <h1>Criar Conta</h1>
+      <p class="subtitle">Junte-se à nossa comunidade</p>
+      <input class="ion-input" type="text" placeholder="Nome">
+      <input class="ion-input" type="email" placeholder="Email">
+      <input class="ion-input" type="password" placeholder="Senha">
+      <button class="ion-button" onclick="doLogin()">Criar Conta</button>
+      <span class="auth-link" onclick="goTo('screen-login')">Já tem conta? Entrar</span>
+    </div>
+  </div>
+
+  <!-- ════════════ TABS SCREEN ════════════ -->
+  <div class="screen" id="screen-tabs">
+
+    <!-- Header dinâmico -->
+    <div class="tab-header">
+      <h2 id="tab-title">🍝 Receitas</h2>
+      <span class="header-right" onclick="doLogout()">Sair</span>
+    </div>
+
+    <!-- Tab 1: Receitas -->
+    <div class="tab-body active" id="tab-body-1">
+      <!-- Cards gerados via JS -->
+    </div>
+
+    <!-- Tab 2: Curtidas -->
+    <div class="tab-body" id="tab-body-2">
+      <div class="empty" id="empty-curtidas" style="display:none">
+        <span class="em-icon">💔</span>
+        <p>Nenhuma receita curtida ainda.<br>Explore e curta suas favoritas!</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: Perfil -->
+    <div class="tab-body" id="tab-body-3">
+      <div class="profile-section">
+        <div class="avatar">👩‍🍳</div>
+        <div class="profile-name">Maria Clara</div>
+        <div class="profile-sub">maria@email.com</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-item">
+          <span class="stat-num" id="stat-curtidas">0</span>
+          <span class="stat-label">Curtidas</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">12</span>
+          <span class="stat-label">Receitas</span>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 Sair da conta</button>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="btn-tab-1" onclick="switchTab(1)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-8.17-15.03-8.17-15.03 0h15.03zM1.02 17h15v2h-15z"/></svg>
+        Receitas
+      </button>
+      <button class="tab-btn" id="btn-tab-2" onclick="switchTab(2)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        Curtidas
+      </button>
+      <button class="tab-btn" id="btn-tab-3" onclick="switchTab(3)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Perfil
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const receitas = [
+    { id:1, nome:'Lasanha da Nona', usuario:'@nona_italiana', curtidas:24, curtida:false, emoji:'🍝', cor:'#F7C59F' },
+    { id:2, nome:'Tiramisu Clássico', usuario:'@docesvida', curtidas:41, curtida:false, emoji:'🍰', cor:'#DDB892' },
+    { id:3, nome:'Risoto de Cogumelos', usuario:'@chefmarcelo', curtidas:17, curtida:false, emoji:'🍲', cor:'#B5838D' },
+    { id:4, nome:'Pão de Mel Caseiro', usuario:'@receitas_amor', curtidas:33, curtida:false, emoji:'🍯', cor:'#C9A84C' },
+    { id:5, nome:'Bruschetta ao Tomate', usuario:'@cozinha_italiana', curtidas:12, curtida:false, emoji:'🥖', cor:'#E07A5F' },
+  ];
+
+  function renderTab1() {
+    const body = document.getElementById('tab-body-1');
+    body.innerHTML = receitas.map(r => `
+      <div class="recipe-card">
+        <div class="recipe-card-placeholder" style="background:${r.cor}20">${r.emoji}</div>
+        <div class="card-body">
+          <div class="card-title">${r.nome}</div>
+          <div class="card-sub">${r.usuario}</div>
+          <div class="card-footer">
+            <button class="like-btn ${r.curtida?'liked':''}" id="like-${r.id}" onclick="curtir(${r.id})">
+              ${r.curtida?'❤️':'🤍'} ${r.curtidas}
+            </button>
+            <span class="card-badge">⏱ ~30min</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTab2() {
+    const body = document.getElementById('tab-body-2');
+    const curtidas = receitas.filter(r => r.curtida);
+    if (curtidas.length === 0) {
+      body.innerHTML = `<div class="empty"><span class="em-icon">💔</span><p>Nenhuma receita curtida ainda.<br>Explore e curta suas favoritas!</p></div>`;
+    } else {
+      body.innerHTML = curtidas.map(r => `
+        <div class="recipe-card">
+          <div class="recipe-card-placeholder" style="background:${r.cor}20">${r.emoji}</div>
+          <div class="card-body">
+            <div class="card-title">${r.nome}</div>
+            <div class="card-sub">${r.usuario}</div>
+            <div class="card-footer">
+              <button class="like-btn liked" onclick="curtir(${r.id}); renderTab2()">❤️ ${r.curtidas}</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function curtir(id) {
+    const r = receitas.find(x => x.id === id);
+    r.curtida = !r.curtida;
+    r.curtidas += r.curtida ? 1 : -1;
+    renderTab1();
+    document.getElementById('stat-curtidas').textContent = receitas.filter(x=>x.curtida).length;
+    showToast(r.curtida ? '❤️ Receita curtida!' : '💔 Curtida removida');
+  }
+
+  function switchTab(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById(`tab-body-${i}`).classList.toggle('active', i===n);
+      document.getElementById(`btn-tab-${i}`).classList.toggle('active', i===n);
+    });
+    const titles = {1:'🍝 Receitas', 2:'❤️ Curtidas', 3:'👩‍🍳 Perfil'};
+    document.getElementById('tab-title').textContent = titles[n];
+    if(n===2) renderTab2();
+  }
+
+  function doLogin() {
+    goTo('screen-tabs');
+    renderTab1();
+  }
+
+  function doLogout() {
+    goTo('screen-login');
+  }
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+</script>
+</body>
+</html>
